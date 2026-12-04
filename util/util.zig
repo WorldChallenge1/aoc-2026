@@ -18,3 +18,19 @@ pub fn readAllFileLines(allocator: std.mem.Allocator, io: std.Io, cwd: std.Io.Di
 
     return try list.toOwnedSlice(allocator);
 }
+
+pub fn flattenSlice(comptime T: type, allocator: std.mem.Allocator, slices: []const []const T) ![]T {
+    var total_len: usize = 0;
+    for (slices) |sub| {
+        total_len += sub.len;
+    }
+
+    var result = try allocator.alloc(T, total_len);
+    var offset: usize = 0;
+    for (slices) |sub| {
+        @memcpy(result[offset .. offset + sub.len], sub);
+        offset += sub.len;
+    }
+
+    return result;
+}
